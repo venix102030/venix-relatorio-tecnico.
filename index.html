@@ -1,1 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20242a">
+<title>VÊNIX | Relatório Fotográfico</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<style>
+:root{--orange:#ef7d19;--dark:#20242a;--line:#d9dfe6}
+*{box-sizing:border-box}body{margin:0;background:#f2f4f6;font:15px Arial,sans-serif;color:#252b33}
+header{background:var(--dark);color:#fff;padding:22px 15px;border-bottom:5px solid var(--orange)}
+header h1{margin:0;color:var(--orange);font-size:25px}header p{margin:6px 0 0}
+main{max-width:900px;margin:auto;padding:14px}
+.card{background:white;border:1px solid var(--line);border-radius:11px;padding:17px;margin:14px 0}
+h2{font-size:17px;margin:0 0 13px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.wide{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 5px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cbd2da;border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:8px;padding:13px 16px;font-weight:bold;cursor:pointer}
+.orange{background:var(--orange);color:#fff}.dark{background:var(--dark);color:#fff}.gray{background:#e5e8ec;color:#222}.danger{background:#fff0ed;color:#9e291b}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.photo-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.photo{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fafafa}
+.photo img{width:100%;height:160px;object-fit:contain;background:#eceff2}
+.note{font-size:12px;color:#626d78;line-height:1.45}
+#status{font-size:13px;margin-top:10px;min-height:18px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}main{padding:9px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header><h1>VÊNIX SEGURANÇA</h1><p>Relatório Fotográfico de Instalação e Manutenção</p></header>
+<main>
+<section class="card">
+<h2>1. Dados do atendimento</h2>
+<div class="grid">
+<div><label>Cliente / empresa</label><input id="cliente" placeholder="Nome do cliente"></div>
+<div><label>WhatsApp do cliente</label><input id="telefone" type="tel" placeholder="Ex.: 5561999999999"></div>
+<div class="wide"><label>Endereço completo</label><input id="endereco" placeholder="Rua, número, bairro e cidade"></div>
+<div><label>Data</label><input id="data" type="date"></div>
+<div><label>Horário</label><input id="hora" type="time"></div>
+<div><label>Técnico responsável</label><input id="tecnico" placeholder="Nome do técnico"></div>
+<div><label>Número do relatório</label><input id="numero" placeholder="VNX-001"></div>
+<div class="wide"><label>Local / setor atendido</label><input id="local" placeholder="Ex.: corredor, recepção, garagem"></div>
+</div>
+</section>
 
+<section class="card">
+<h2>2. Serviço executado</h2>
+<label>Tipo de serviço</label>
+<select id="servico">
+<option>Instalação de câmera</option>
+<option>Reparo de fiação no teto / forro</option>
+<option>Instalação de câmera e reparo de fiação</option>
+<option>Passagem ou substituição de cabos</option>
+<option>Manutenção de CFTV</option>
+<option>Configuração de DVR / NVR</option>
+<option>Outro serviço</option>
+</select>
+<label>Problema encontrado / solicitação</label><textarea id="problema"></textarea>
+<label>Procedimento realizado</label><textarea id="procedimento" placeholder="Descreva a instalação, o reparo da fiação no teto etc."></textarea>
+<label>Materiais utilizados</label><textarea id="materiais"></textarea>
+<div class="grid">
+<div><label>Quantidade de câmeras</label><input id="quantidade" type="number" min="0" placeholder="0"></div>
+<div><label>Status</label><select id="status"><option>Concluído</option><option>Concluído parcialmente</option><option>Pendente de material</option><option>Necessita retorno técnico</option></select></div>
+</div>
+<label>Testes realizados e resultado</label><textarea id="testes"></textarea>
+</section>
+
+<section class="card">
+<h2>3. Registro fotográfico</h2>
+<p class="note">No celular, use “Tirar foto” para abrir a câmera. Também pode escolher imagens da galeria. Cada foto pode receber uma etapa e uma legenda.</p>
+<div class="actions">
+<label class="dark" style="margin:0;cursor:pointer">📷 Tirar foto<input id="camera" type="file" accept="image/*" capture="environment" hidden></label>
+<label class="gray" style="margin:0;cursor:pointer">＋ Escolher fotos<input id="galeria" type="file" accept="image/*" multiple hidden></label>
+</div>
+<div id="fotos" class="photo-list" style="margin-top:12px"><p class="note">Nenhuma foto adicionada.</p></div>
+</section>
+
+<section class="card">
+<h2>4. Observações e confirmação</h2>
+<label>Observações / recomendações</label><textarea id="observacoes"></textarea>
+<div class="grid">
+<div><label>Responsável pelo cliente</label><input id="responsavel"></div>
+<div><label>Nome para assinatura do técnico</label><input id="assinatura"></div>
+</div>
+<label>Declaração / aceite do cliente</label><textarea id="aceite" placeholder="Ex.: Serviço realizado e apresentado ao responsável."></textarea>
+<p class="note">A assinatura pode ser feita manualmente na via impressa.</p>
+</section>
+
+<section class="card">
+<h2>5. Gerar e compartilhar</h2>
+<div class="actions">
+<button class="orange" id="gerar" onclick="gerarPDF()">GERAR / BAIXAR PDF</button>
+<button class="dark" id="enviar" onclick="enviarWhatsApp()" disabled>COMPARTILHAR PDF PELO WHATSAPP</button>
+</div>
+<div id="status" role="status"></div>
+<p class="note">Depois de gerar o PDF, toque em compartilhar. Escolha WhatsApp, selecione o cliente e confirme o envio. O WhatsApp exige sua confirmação. Se o navegador não permitir anexar diretamente, o PDF será baixado e você poderá anexá-lo na conversa.</p>
+</section>
+</main>
+<script>
+const fotos=[];
+let pdfBlob=null;
+let pdfNome="relatorio-venix.pdf";
+const el=id=>document.getElementById(id);
+el("data").value=new Date().toISOString().slice(0,10);
+function valor(id){return el(id).value.trim()||"Não informado";}
+function adicionarArquivos(lista){
+ [...lista].forEach(file=>{
+  if(!file.type.startsWith("image/"))return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+   fotos.push({src:reader.result,etapa:"Antes do serviço",legenda:""});
+   desenharFotos();pdfBlob=null;el("enviar").disabled=true;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+el("camera").addEventListener("change",e=>{adicionarArquivos(e.target.files);e.target.value="";});
+el("galeria").addEventListener("change",e=>{adicionarArquivos(e.target.files);e.target.value="";});
+function desenharFotos(){
+ const area=el("fotos");area.innerHTML="";
+ if(!fotos.length){area.innerHTML='<p class="note">Nenhuma foto adicionada.</p>';return;}
+ fotos.forEach((f,i)=>{
+  const card=document.createElement("div");card.className="photo";
+  const img=document.createElement("img");img.src=f.src;card.appendChild(img);
+  const lab=document.createElement("label");lab.textContent="Etapa da foto";card.appendChild(lab);
+  const sel=document.createElement("select");
+  ["Antes do serviço","Durante o serviço","Depois do serviço","Detalhe / evidência"].forEach(t=>{const o=document.createElement("option");o.value=t;o.textContent=t;sel.appendChild(o);});
+  sel.value=f.etapa;sel.onchange=()=>{f.etapa=sel.value;pdfBlob=null;el("enviar").disabled=true;};card.appendChild(sel);
+  const l2=document.createElement("label");l2.textContent="Legenda da fotografia";card.appendChild(l2);
+  const ta=document.createElement("textarea");ta.placeholder="Descreva o que aparece na foto";ta.value=f.legenda;
+  ta.oninput=()=>{f.legenda=ta.value;pdfBlob=null;el("enviar").disabled=true;};card.appendChild(ta);
+  const rm=document.createElement("button");rm.className="danger";rm.textContent="Remover foto";
+  rm.onclick=()=>{fotos.splice(i,1);desenharFotos();pdfBlob=null;el("enviar").disabled=true;};card.appendChild(rm);
+  area.appendChild(card);
+ });
+}
+function quebra(doc,text,x,y,width,line=4.5){const lines=doc.splitTextToSize(String(text),width);doc.text(lines,x,y);return y+lines.length*line;}
+function dimensoes(src){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve({w:im.width,h:im.height});im.onerror=()=>resolve({w:1,h:1});im.src=src;});}
+async function gerarPDF(){
+ if(!window.jspdf){el("status").textContent="Não foi possível carregar o gerador de PDF. Verifique a internet e tente novamente.";return;}
+ el("gerar").disabled=true;el("status").textContent="Gerando PDF com as fotografias...";
+ try{
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:"mm",format:"a4"});
+  const W=210,M=15;let y=18;
+  doc.setFillColor(32,36,42);doc.rect(0,0,W,29,"F");doc.setFillColor(239,125,25);doc.rect(0,27,W,2,"F");
+  doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("VENIX SEGURANCA",M,13);
+  doc.setFontSize(10);doc.text("RELATORIO FOTOGRAFICO TECNICO",M,21);
+  doc.setTextColor(35,40,47);y=38;
+  function sec(t){if(y>270){doc.addPage();y=18;}doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(169,81,10);doc.text(t,M,y);y+=4;doc.setDrawColor(220);doc.line(M,y,W-M,y);y+=6;doc.setTextColor(35,40,47);doc.setFont("helvetica","normal");doc.setFontSize(9);}
+  function bloco(t,txt){sec(t);y=quebra(doc,txt,M,y,W-2*M)+4;}
+  bloco("DADOS DO ATENDIMENTO",`Relatorio: ${valor("numero")}\nCliente: ${valor("cliente")}\nTelefone: ${valor("telefone")}\nEndereco: ${valor("endereco")}\nData: ${valor("data").split("-").reverse().join("/")}, horario: ${valor("hora")}\nTecnico: ${valor("tecnico")}\nLocal / setor: ${valor("local")}`);
+  bloco("SERVICO E DESCRICAO TECNICA",`Tipo: ${valor("servico")}\nProblema encontrado: ${valor("problema")}\nProcedimento realizado: ${valor("procedimento")}\nQuantidade de cameras: ${valor("quantidade")}`);
+  bloco("MATERIAIS E TESTES",`Materiais utilizados: ${valor("materiais")}\nTestes realizados: ${valor("testes")}\nStatus: ${valor("status")}`);
+  sec("REGISTRO FOTOGRAFICO");
+  if(!fotos.length)y=quebra(doc,"Nenhuma fotografia adicionada.",M,y,W-2*M)+5;
+  for(let i=0;i<fotos.length;i++){
+   const f=fotos[i],d=await dimensoes(f.src);let iw=W-2*M,ih=iw*d.h/d.w;const maxH=105;
+   if(ih>maxH){ih=maxH;iw=ih*d.w/d.h;}
+   if(y+ih+22>282){doc.addPage();y=18;}
+   const x=(W-iw)/2;doc.setDrawColor(210);doc.rect(x-1,y-1,iw+2,ih+2);
+   doc.addImage(f.src,f.src.startsWith("data:image/png")?"PNG":"JPEG",x,y,iw,ih,undefined,"MEDIUM");y+=ih+6;
+   doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(169,81,10);
+   y=quebra(doc,`FOTO ${i+1} - ${f.etapa}`,M,y,W-2*M);
+   doc.setFont("helvetica","normal");doc.setTextColor(35,40,47);
+   y=quebra(doc,f.legenda||"Sem legenda",M,y+1,W-2*M)+7;
+  }
+  bloco("OBSERVACOES E ACEITE",`Observacoes: ${valor("observacoes")}\nAceite do cliente: ${valor("aceite")}\nResponsavel pelo cliente: ${valor("responsavel")}\nTecnico: ${valor("assinatura")}`);
+  if(y>260){doc.addPage();y=35;}y+=14;doc.setDrawColor(70);doc.line(M,y,92,y);doc.line(118,y,W-M,y);
+  doc.setFontSize(8);doc.text("Tecnico responsavel",M,y+5);doc.text("Responsavel pelo cliente",118,y+5);
+  const total=doc.getNumberOfPages();
+  for(let p=1;p<=total;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120);doc.text(`VENIX - Relatorio tecnico | Pagina ${p}/${total}`,M,290);}
+  pdfBlob=doc.output("blob");
+  const sufixo=(valor("numero").replace(/[^a-zA-Z0-9_-]/g,"")||"tecnico");
+  pdfNome=`relatorio-venix-${sufixo}.pdf`;
+  doc.save(pdfNome);
+  el("enviar").disabled=false;el("status").textContent="PDF gerado e baixado. Agora você pode compartilhar pelo WhatsApp.";
+ }catch(e){console.error(e);el("status").textContent="Erro ao gerar PDF. Tente novamente com menos fotos ou imagens menores.";}
+ finally{el("gerar").disabled=false;}
+}
+async function enviarWhatsApp(){
+ if(!pdfBlob){el("status").textContent="Gere o PDF primeiro.";return;}
+ const arquivo=new File([pdfBlob],pdfNome,{type:"application/pdf"});
+ try{
+  if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+   await navigator.share({files:[arquivo],title:"Relatório VÊNIX",text:`Relatório técnico ${valor("numero")} - ${valor("cliente")}`});
+   el("status").textContent="Escolha WhatsApp no menu, selecione o cliente e confirme o envio.";
+  }else{
+   const url=URL.createObjectURL(pdfBlob),a=document.createElement("a");a.href=url;a.download=pdfNome;a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   const tel=valor("telefone").replace(/\D/g,"");
+   const msg=encodeURIComponent(`Olá! Segue o relatório técnico VÊNIX ${valor("numero")}. Anexe o PDF que foi baixado.`);
+   window.open(tel?`https://wa.me/${tel}?text=${msg}`:`https://wa.me/?text=${msg}`,"_blank");
+   el("status").textContent="PDF baixado. No WhatsApp, anexe o arquivo baixado e confirme o envio.";
+  }
+ }catch(e){if(e.name!=="AbortError")el("status").textContent="Compartilhamento não disponível. Anexe o PDF baixado manualmente no WhatsApp.";}
+}
+</script>
+</body>
+</html>
